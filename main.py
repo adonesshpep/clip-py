@@ -21,7 +21,8 @@ def health():
 
 @app.post("/embed")
 async def embed(file: UploadFile, x_api_key: str = Header(None)):
-    if x_api_key != API_KEY:
+    received = (x_api_key or "").strip()
+    if not hmac.compare_digest(received, API_KEY):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     try:
@@ -31,8 +32,8 @@ async def embed(file: UploadFile, x_api_key: str = Header(None)):
 
     inputs = processor(images=img, return_tensors="pt")
     with torch.inference_mode():
-        out = model.get_image_features(**inputs)
-        vec = getattr(out, "image_embeds", out)
+        vision_out = model.vision_model(pixel_values=inputs["pixel_values"])
+        vec = model.visual_projection(vision_out.pooler_output)
         vec = vec / vec.norm(p=2, dim=-1, keepdim=True)
 
-    return {"embedding": vec[0].tolist()}
+    return {"embedding": vec[0].tolist(), "dim": vec.shape[-1]}
