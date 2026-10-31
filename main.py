@@ -1,3 +1,4 @@
+import hmac
 import os
 from io import BytesIO
 
@@ -6,7 +7,7 @@ from fastapi import FastAPI, Header, HTTPException, UploadFile
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
-API_KEY = os.environ["API_KEY"]
+API_KEY = os.environ["API_KEY"].strip()
 MODEL_NAME = "openai/clip-vit-base-patch32"
 
 app = FastAPI()
